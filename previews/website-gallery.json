@@ -1,0 +1,30 @@
+[
+  {
+    "src": "previews/invoice-prices.png",
+    "alt": "Conceptual supplier invoice with its lines matched to materials, each price shown against the last one paid, and the Apply prices button being clicked. Behind it, a geranium crop's materials per pot.",
+    "caption": "Material prices come from the invoices you pay.",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "src": "previews/losses.png",
+    "alt": "Conceptual Record loss form with 140 pots being typed, reason disease and a note about botrytis. Behind it, the batch's cost per pot that did not die, now €0.441.",
+    "caption": "A batch's cost is spread over the pots that lived.",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "src": "previews/houses.png",
+    "alt": "Conceptual greenhouse card: House 2 at 59% full, 94.4 of 160 square metres used by two batches, geraniums and petunias. Behind it, House 1 at 13% full.",
+    "caption": "See how full each greenhouse is on any day.",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "src": "previews/spray-log.png",
+    "alt": "Conceptual spray and feed log: a fungicide against botrytis on one batch with its rate, re-entry interval and cost, a liquid feed, and aphid parasitoids on a whole house. Behind it, a plant passport registration due in 20 days.",
+    "caption": "The spray log inspectors and customers ask about.",
+    "width": 1600,
+    "height": 1000
+  }
+]

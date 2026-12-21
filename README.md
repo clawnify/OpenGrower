@@ -1,8 +1,23 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="readme-banner-dark.png" />
+  <img src="readme-banner.png" alt="OpenGrower batch page: pots left, losses, bench space and what one pot cost, from materials, overhead and treatments, spread over the pots that did not die" width="100%" />
+</picture>
+
 # OpenGrower
 
 Open-source production software for garden centres and nurseries that grow their own plants: batches in each greenhouse, the space they take, the spray log, losses, and what each pot really cost, worked out from your own supplier invoices.
 
 [![Deploy with Clawnify](https://app.clawnify.com/deploy-button.svg)](https://app.clawnify.com/deploy?repo=clawnify/OpenGrower)
+
+## See it in action
+
+Conceptual UI illustrations of the app's main capabilities, with fictional example data. Open an image to see the details.
+
+| Prices from your invoices | Losses show in the cost |
+| --- | --- |
+| [![Supplier invoice lines matched to materials, each price against the last one paid, with Apply prices being clicked](previews/invoice-prices.png)](previews/invoice-prices.png) | [![Record a loss form with 140 pots lost to disease, and the batch cost per surviving pot behind it](previews/losses.png)](previews/losses.png) |
+| **Space in every house** | **A spray log you can show** |
+| [![Greenhouse card at 59% full with its two batches and their bench space](previews/houses.png)](previews/houses.png) | [![Spray and feed log with product, batch or house, target, rate, re-entry and cost, and a plant passport registration due](previews/spray-log.png)](previews/spray-log.png) |
 
 ## What it does
 

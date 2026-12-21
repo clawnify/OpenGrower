@@ -367,7 +367,7 @@ export function BatchDetailPage({ id }: { id: string }) {
                   rows={data.sales.map((s) => [
                     date(s.sold_on),
                     <span className="tnum">{qty(s.pots)}</span>,
-                    s.source === "till" ? `Till (${s.provider})` : "Entered by hand",
+                    s.source === "till" ? `Till (${label(s.provider ?? "")})` : "Entered by hand",
                     s.source === "manual" ? <DeleteButton label="Remove this sale" onClick={() => act(() => send("DELETE", `/api/sales/${s.id}`))} /> : "",
                   ])}
                 />
