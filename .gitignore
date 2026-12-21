@@ -1,0 +1,15 @@
+node_modules
+dist
+.wrangler
+.clawnify
+.claude
+.env*
+!.env.example
+.dev.vars
+data.db
+data.db-wal
+data.db-shm
+
+.dev.vars.*
+*.log
+.DS_Store

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://app.clawnify.com/schema/v1/clawnify.json",
+  "version": 1,
+  "name": "Crops",
+  "icon": "icon.svg",
+  "description": "Open-source production records for garden centres and nurseries that grow their own plants. Batches in each greenhouse with the bench space they take, the spray and fertiliser log, losses with their reason, and the cost of each pot from your own supplier invoices. Your Clawnify agent reads the invoices, brings sales in from the till and reminds you before a plant passport registration or spray licence lapses.",
+  "tags": [
+    "garden-centre",
+    "nursery",
+    "greenhouse",
+    "grower-software",
+    "crop-planning",
+    "spray-log",
+    "plant-passport",
+    "cost-per-pot",
+    "horticulture"
+  ],
+  "app": {
+    "framework": "react+hono",
+    "database": true
+  },
+  "deploy": {
+    "subtitle": "Batches, greenhouse space, the spray log and cost per pot, kept up by your agent",
+    "prompts": [
+      {
+        "key": "business_name",
+        "label": "Garden centre or nursery name",
+        "placeholder": "e.g. Hillside Plants",
+        "required": true
+      },
+      {
+        "key": "crops",
+        "label": "What you grow",
+        "type": "textarea",
+        "placeholder": "e.g. Geraniums and petunias in 12 cm pots for spring, lavender in 17 cm, poinsettias for Christmas"
+      },
+      {
+        "key": "houses",
+        "label": "Your greenhouses and growing areas",
+        "type": "textarea",
+        "placeholder": "e.g. House 1, 220 m2 of benches, heated. Tunnel A, 300 m2, unheated. Outdoor beds, 400 m2"
+      },
+      {
+        "key": "suppliers",
+        "label": "Main suppliers (optional)",
+        "type": "textarea",
+        "placeholder": "e.g. compost from one supplier, pots and labels from another, plugs from a young plant grower"
+      },
+      {
+        "key": "till",
+        "label": "Your till (optional)",
+        "placeholder": "e.g. Lightspeed, Square, Epos Now, Shopify POS"
+      },
+      {
+        "key": "details",
+        "label": "Anything else?",
+        "type": "textarea",
+        "placeholder": "Currency, plant passport registration number and expiry, spray licences to track"
+      }
+    ]
+  },
+  "template": {
+    "displayName": "Crops",
+    "category": "Operations",
+    "enabled": true
+  },
+  "agent": "agent.md"
+}
