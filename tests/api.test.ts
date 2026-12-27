@@ -186,6 +186,22 @@ describe("OpenGrower", () => {
     expect((await api.get("/api/houses", noRole)).status).toBe(200);
   });
 
+  it("changes only the fields sent", async () => {
+    const api = client();
+    const pot = (await api.post("/api/materials", { name: "Pot 12", category: "pot", unit: "piece", unit_cost_cents: 9.72 })).body;
+    const material = (await api.patch(`/api/materials/${pot.id}`, { name: "Pot 12 cm" })).body;
+    expect(material).toMatchObject({ name: "Pot 12 cm", category: "pot", unit: "piece", unit_cost_cents: 9.72 });
+    const house = (await api.post("/api/houses", { name: "House 4", kind: "tunnel", bench_area_m2: 80 })).body;
+    expect((await api.patch(`/api/houses/${house.id}`, { name: "Tunnel 4" })).body).toMatchObject({ kind: "tunnel", bench_area_m2: 80 });
+    // Whether .partial() fills a default in depends on the zod version, and a
+    // build may resolve another than this one: no edit may carry a default.
+    const spec = (await api.get("/api/openapi.json")).body;
+    const filled = Object.entries<any>(spec.paths).flatMap(([path, methods]) =>
+      Object.entries<any>(methods.patch?.requestBody?.content["application/json"].schema.properties ?? {})
+        .filter(([, field]) => "default" in field).map(([name]) => `${path} ${name}`));
+    expect(filled).toEqual([]);
+  });
+
   it("ignores columns a request body is not allowed to set", async () => {
     const api = client();
     const res = await api.post("/api/houses", { name: "House 9", bench_area_m2: 10, "id = 'x', name": "y", created_at: "1999-01-01" });

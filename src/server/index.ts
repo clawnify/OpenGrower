@@ -94,32 +94,49 @@ const Supplier = z.object({
   phone: z.string().nullish(),
   notes: z.string().nullish(),
 });
+// Defaults belong to new records only. In an edit, a field left out must stay
+// as it is, and some zod versions fill a default in even through .partial().
 const MATERIAL_CATEGORIES = ["pot", "substrate", "plug", "seed", "fertiliser", "crop_protection", "label", "other"] as const;
-const Material = z.object({
+const MaterialFields = z.object({
   name: z.string().trim().min(1),
-  category: z.enum(MATERIAL_CATEGORIES).default("other"),
-  unit: z.string().trim().min(1).default("unit").openapi({ description: "What the cost is per: pot, litre, plug, kg, label" }),
-  unit_cost_cents: z.number().min(0).default(0).openapi({ description: "Cost of one unit in cents; fractions allowed (9.72 = €0.0972)" }),
+  category: z.enum(MATERIAL_CATEGORIES),
+  unit: z.string().trim().min(1).openapi({ description: "What the cost is per: pot, litre, plug, kg, label" }),
+  unit_cost_cents: z.number().min(0).openapi({ description: "Cost of one unit in cents; fractions allowed (9.72 = €0.0972)" }),
   supplier_id: z.string().nullish(),
   active: z.number().int().min(0).max(1).optional(),
 });
-const Crop = z.object({
+const MaterialEdit = MaterialFields.partial();
+const Material = MaterialFields.extend({
+  category: MaterialFields.shape.category.default("other"),
+  unit: MaterialFields.shape.unit.default("unit"),
+  unit_cost_cents: MaterialFields.shape.unit_cost_cents.default(0),
+});
+const CropFields = z.object({
   name: z.string().trim().min(1),
   pot_size: z.string().nullish(),
   weeks_to_ready: z.number().int().min(0).nullish(),
-  pots_per_m2: z.number().positive().default(25),
-  overhead_cents_per_pot: z.number().min(0).default(0).openapi({ description: "Heating, water and labour per pot, the grower's estimate" }),
+  pots_per_m2: z.number().positive(),
+  overhead_cents_per_pot: z.number().min(0).openapi({ description: "Heating, water and labour per pot, the grower's estimate" }),
   sale_price_cents: z.number().int().min(0).nullish(),
   notes: z.string().nullish(),
   active: z.number().int().min(0).max(1).optional(),
 });
+const CropEdit = CropFields.partial();
+const Crop = CropFields.extend({
+  pots_per_m2: CropFields.shape.pots_per_m2.default(25),
+  overhead_cents_per_pot: CropFields.shape.overhead_cents_per_pot.default(0),
+});
 const HOUSE_KINDS = ["greenhouse", "tunnel", "outdoor", "shade"] as const;
-const House = z.object({
+const HouseFields = z.object({
   name: z.string().trim().min(1),
-  kind: z.enum(HOUSE_KINDS).default("greenhouse"),
+  kind: z.enum(HOUSE_KINDS),
   bench_area_m2: z.number().positive(),
   notes: z.string().nullish(),
   active: z.number().int().min(0).max(1).optional(),
+});
+const HouseEdit = HouseFields.partial();
+const House = HouseFields.extend({
+  kind: HouseFields.shape.kind.default("greenhouse"),
 });
 const BatchStart = z.object({
   crop_id: z.string(),
@@ -163,12 +180,18 @@ const Treatment = z
   })
   .refine((t) => t.batch_id || t.house_id, { message: "Give batch_id or house_id" })
   .refine((t) => t.material_id || t.product, { message: "Give material_id or product" });
-const InvoiceLine = z.object({
+const InvoiceLineFields = z.object({
   description: z.string().trim().min(1),
   material_id: z.string().nullish().openapi({ description: "The matched material; null when no material matches yet" }),
-  qty: z.number().min(0).default(0).openapi({ description: "In the material's unit, after converting packs" }),
-  unit_cost_cents: z.number().min(0).default(0),
-  line_total_cents: z.number().int().default(0),
+  qty: z.number().min(0).openapi({ description: "In the material's unit, after converting packs" }),
+  unit_cost_cents: z.number().min(0),
+  line_total_cents: z.number().int(),
+});
+const InvoiceLineEdit = InvoiceLineFields.partial();
+const InvoiceLine = InvoiceLineFields.extend({
+  qty: InvoiceLineFields.shape.qty.default(0),
+  unit_cost_cents: InvoiceLineFields.shape.unit_cost_cents.default(0),
+  line_total_cents: InvoiceLineFields.shape.line_total_cents.default(0),
 });
 const Invoice = z.object({
   supplier_id: z.string().nullish(),
@@ -180,13 +203,17 @@ const Invoice = z.object({
   lines: z.array(InvoiceLine).max(500).default([]),
 });
 const DOC_KINDS = ["plant_passport", "spray_licence", "certificate", "insurance", "other"] as const;
-const Doc = z.object({
-  kind: z.enum(DOC_KINDS).default("other"),
+const DocFields = z.object({
+  kind: z.enum(DOC_KINDS),
   name: z.string().trim().min(1),
   reference: z.string().nullish(),
   expiry_date: Day.nullish(),
   reminded_on: Day.nullish(),
   notes: z.string().nullish(),
+});
+const DocEdit = DocFields.partial();
+const Doc = DocFields.extend({
+  kind: DocFields.shape.kind.default("other"),
 });
 
 // ── Widgets on the workspace home ───────────────────────────────────────────
@@ -434,7 +461,7 @@ app.openapi(
     method: "patch",
     path: "/api/materials/{id}",
     summary: "Change a material. A new unit_cost_cents is also added to its price history.",
-    request: { params: Id, ...body(Material.partial()) },
+    request: { params: Id, ...body(MaterialEdit) },
     responses: { 200: json(Any), ...notFound },
   }),
   async (c) => {
@@ -502,7 +529,7 @@ app.openapi(
   },
 );
 app.openapi(
-  createRoute({ method: "patch", path: "/api/crops/{id}", summary: "Change a crop", request: { params: Id, ...body(Crop.partial()) }, responses: { 200: json(Any), ...notFound } }),
+  createRoute({ method: "patch", path: "/api/crops/{id}", summary: "Change a crop", request: { params: Id, ...body(CropEdit) }, responses: { 200: json(Any), ...notFound } }),
   async (c) => {
     const { id } = c.req.valid("param");
     if (!(await updateRow("crops", id, c.req.valid("json")))) return c.json({ error: "Crop not found" }, 404);
@@ -572,7 +599,7 @@ app.openapi(
   },
 );
 app.openapi(
-  createRoute({ method: "patch", path: "/api/houses/{id}", summary: "Change a house", request: { params: Id, ...body(House.partial()) }, responses: { 200: json(Any), ...notFound } }),
+  createRoute({ method: "patch", path: "/api/houses/{id}", summary: "Change a house", request: { params: Id, ...body(HouseEdit) }, responses: { 200: json(Any), ...notFound } }),
   async (c) => {
     const { id } = c.req.valid("param");
     if (!(await updateRow("houses", id, c.req.valid("json")))) return c.json({ error: "House not found" }, 404);
@@ -933,7 +960,7 @@ app.openapi(
     method: "patch",
     path: "/api/invoice-lines/{id}",
     summary: "Match an invoice line to a material, or correct its quantity or unit cost",
-    request: { params: Id, ...body(InvoiceLine.partial()) },
+    request: { params: Id, ...body(InvoiceLineEdit) },
     responses: { 200: json(Any), ...notFound },
   }),
   async (c) => {
@@ -1092,7 +1119,7 @@ app.openapi(
     method: "patch",
     path: "/api/documents/{id}",
     summary: "Change a document, e.g. a new expiry date, or reminded_on after reminding the owner",
-    request: { params: Id, ...body(Doc.partial()) },
+    request: { params: Id, ...body(DocEdit) },
     responses: { 200: json(Any), ...notFound },
   }),
   async (c) => {
